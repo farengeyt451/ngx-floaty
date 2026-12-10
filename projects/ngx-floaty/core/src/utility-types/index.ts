@@ -1,2 +1,2 @@
-export type { Nillable } from './Nillable';
-export type { Nullable } from './Nullable';
+export type { Nillable } from './nillable';
+export type { Nullable } from './nullable';
