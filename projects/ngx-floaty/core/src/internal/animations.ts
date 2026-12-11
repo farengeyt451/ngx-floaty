@@ -10,6 +10,7 @@ export function waitForAnimations(element: Element): Promise<void> {
   const finite = element
     .getAnimations({ subtree: true })
     .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity);
+
   if (!finite.length) return Promise.resolve();
 
   return new Promise(resolve => {
