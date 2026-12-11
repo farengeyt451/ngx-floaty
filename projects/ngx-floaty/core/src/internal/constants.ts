@@ -37,3 +37,6 @@ export const BASE_STYLES = `
   position: absolute;
 }
 `;
+
+/** Upper bound so a broken or very long animation cannot keep an element mounted; see `waitForAnimations()`. */
+export const MAX_ANIMATION_WAIT_MS = 2000;
