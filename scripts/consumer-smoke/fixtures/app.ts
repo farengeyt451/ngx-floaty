@@ -15,6 +15,7 @@ import { FloatyTooltip } from 'ngx-floaty/tooltip';
     </button>
     <button
       type="button"
+      data-testid="popover-trigger"
       [floatyPopover]="popover"
     >
       Popover

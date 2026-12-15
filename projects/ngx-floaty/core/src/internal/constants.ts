@@ -1,3 +1,5 @@
+import type { FloatyOpenChangeReason } from '../types';
+
 /** Selectors for elements that can receive keyboard focus; see `firstTabbable()`. */
 export const TABBABLE = [
   'a[href]',
@@ -40,3 +42,12 @@ export const BASE_STYLES = `
 
 /** Upper bound so a broken or very long animation cannot keep an element mounted; see `waitForAnimations()`. */
 export const MAX_ANIMATION_WAIT_MS = 2000;
+
+/** Minimum distance between the floating element and the viewport edge, in px; see `Positioner`. */
+export const VIEWPORT_PADDING = 8;
+
+/** Minimum distance between the arrow and the corners of the floating element, in px; see `Positioner`. */
+export const ARROW_PADDING = 4;
+
+/** Close reasons after which focus stays where the user put it instead of returning to the trigger. */
+export const KEEP_FOCUS_REASONS: ReadonlySet<FloatyOpenChangeReason> = new Set(['outside', 'blur']);

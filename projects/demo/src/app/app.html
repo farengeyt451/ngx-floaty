@@ -1,6 +1,262 @@
 <main>
-  <h1>ngx-floaty</h1>
-  <p>Angular tooltips and popovers powered by Floating UI and the Popover API.</p>
+  <header>
+    <h1>ngx-floaty</h1>
+    <p>Angular tooltips and popovers powered by Floating UI and the Popover API.</p>
+  </header>
+
+  <section aria-labelledby="tooltips-heading">
+    <h2 id="tooltips-heading">Tooltips</h2>
+
+    <h3>Placements with arrow</h3>
+    <div class="row">
+      @for (placement of placements; track placement) {
+        <button
+          type="button"
+          [floatyTooltip]="'Placed ' + placement"
+          [floatyTooltipPlacement]="placement"
+          floatyTooltipArrow
+        >
+          {{ placement }}
+        </button>
+      }
+    </div>
+
+    <h3>Skip delay</h3>
+    <p class="hint">The first tooltip waits for the delay; moving to the next button opens it instantly.</p>
+    <div
+      class="row toolbar"
+      role="toolbar"
+      aria-label="Text formatting"
+    >
+      @for (label of formatting; track label) {
+        <button
+          type="button"
+          class="icon"
+          [attr.aria-label]="label"
+          [floatyTooltip]="label"
+          floatyTooltipPlacement="bottom"
+        >
+          {{ label[0] }}
+        </button>
+      }
+    </div>
+
+    <h3>Template content</h3>
+    <div class="row">
+      <button
+        type="button"
+        [floatyTooltip]="shortcut"
+        [floatyTooltipContext]="{ keys: ['Ctrl', 'S'] }"
+      >
+        Save
+      </button>
+      <ng-template
+        #shortcut
+        let-keys="keys"
+      >
+        Save changes
+        @for (key of keys; track key) {
+          <kbd>{{ key }}</kbd>
+        }
+      </ng-template>
+    </div>
+
+    <h3>Instant and disabled</h3>
+    <div class="row">
+      <button
+        type="button"
+        floatyTooltip="Shown without delay"
+        floatyTooltipDelay="0"
+        [floatyTooltipDisabled]="!tooltipsEnabled()"
+      >
+        No delay
+      </button>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="tooltipsEnabled()"
+          (change)="tooltipsEnabled.set(!tooltipsEnabled())"
+        />
+        Tooltip enabled
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="popovers-heading">
+    <h2 id="popovers-heading">Popovers</h2>
+
+    <h3>Menu with close() and events</h3>
+    <div class="row">
+      <button
+        type="button"
+        [floatyPopover]="menu"
+        floatyPopoverAriaLabel="Account"
+        floatyPopoverClass="menu"
+        floatyPopoverPlacement="bottom-start"
+        (floatyPopoverBeforeToggle)="logEvent($event)"
+      >
+        Account
+      </button>
+      <ng-template
+        #menu
+        let-close="close"
+      >
+        <button
+          type="button"
+          (click)="close()"
+        >
+          Profile
+        </button>
+        <button
+          type="button"
+          (click)="close()"
+        >
+          Billing
+        </button>
+        <button
+          type="button"
+          floatyPopover="Nested popovers stay open while you use them; Esc closes the innermost first."
+          floatyPopoverAriaLabel="More options"
+          floatyPopoverPlacement="right-start"
+        >
+          More…
+        </button>
+        <button
+          type="button"
+          (click)="close()"
+        >
+          Sign out
+        </button>
+      </ng-template>
+      <ol
+        class="events"
+        aria-label="Account menu events"
+      >
+        @for (event of events(); track $index) {
+          <li>{{ event }}</li>
+        } @empty {
+          <li>Open the menu to see open and close reasons.</li>
+        }
+      </ol>
+    </div>
+
+    <h3>Two-way open state</h3>
+    <div class="row">
+      <button
+        type="button"
+        [floatyPopover]="settings"
+        floatyPopoverAriaLabel="Settings"
+        [(floatyPopoverOpen)]="settingsOpen"
+      >
+        Settings
+      </button>
+      <button
+        type="button"
+        (click)="settingsOpen.set(true)"
+      >
+        Open from outside
+      </button>
+      <span>Open: {{ settingsOpen() }}</span>
+      <ng-template #settings>
+        <label>
+          <input
+            type="checkbox"
+            [checked]="notifications()"
+            (change)="notifications.set(!notifications())"
+          />
+          Notifications
+        </label>
+        <button
+          type="button"
+          (click)="settingsOpen.set(false)"
+        >
+          Done
+        </button>
+      </ng-template>
+    </div>
+
+    <h3>Component content</h3>
+    <div class="row">
+      <button
+        type="button"
+        [floatyPopover]="profileCard"
+        [floatyPopoverInputs]="user()"
+        floatyPopoverAriaLabel="Profile"
+        floatyPopoverArrow
+      >
+        {{ user().name }}
+      </button>
+      <button
+        type="button"
+        (click)="switchUser()"
+      >
+        Switch user
+      </button>
+    </div>
+
+    <h3>Tooltip and popover on one trigger</h3>
+    <div class="row">
+      <button
+        type="button"
+        class="icon"
+        aria-label="Filters"
+        floatyTooltip="Filters"
+        [floatyPopover]="filters"
+        floatyPopoverAriaLabel="Filters"
+      >
+        ⚙
+      </button>
+      <ng-template
+        #filters
+        let-close="close"
+      >
+        <fieldset>
+          <legend>Show</legend>
+          <label
+            ><input
+              type="radio"
+              name="filter"
+              checked
+            />
+            All</label
+          >
+          <label
+            ><input
+              type="radio"
+              name="filter"
+            />
+            Unread</label
+          >
+        </fieldset>
+        <button
+          type="button"
+          (click)="close()"
+        >
+          Apply
+        </button>
+      </ng-template>
+    </div>
+
+    <h3>Opened through FloatyService</h3>
+    <div class="row">
+      <button
+        type="button"
+        class="icon"
+        aria-label="Help"
+        floatyPopover="Named floaties can be opened from anywhere with FloatyService.open('help')."
+        floatyPopoverName="help"
+        floatyPopoverAriaLabel="Help"
+      >
+        ?
+      </button>
+      <button
+        type="button"
+        (click)="openHelp()"
+      >
+        Open help by name
+      </button>
+    </div>
+  </section>
 </main>
 
 <router-outlet />
