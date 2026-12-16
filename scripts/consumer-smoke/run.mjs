@@ -8,7 +8,7 @@
  * directory, removed afterwards unless --keep is passed.
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -43,15 +43,21 @@ function packLibrary() {
 
 /**
  * The peer range `>=21.0.0` never matches prereleases (semver rule), so an app on an Angular
- * prerelease gets ERESOLVE. Install anyway to still check that the library builds and runs there.
+ * prerelease gets ERESOLVE. Overriding only ngx-floaty's Angular peers keeps npm's peer handling
+ * for everything else; `--legacy-peer-deps` would also drop required peers such as Vitest 5's `vite`.
  */
-function peerDepsFlags() {
+function allowPrereleasePeers() {
   const { version } = JSON.parse(readFileSync(join(appDir, 'node_modules/@angular/core/package.json'), 'utf8'));
-  if (!version.includes('-')) return [];
-  console.warn(
-    `\n@angular/core ${version} is a prerelease: the peer range does not match it, using --legacy-peer-deps.`
-  );
-  return ['--legacy-peer-deps'];
+  if (!version.includes('-')) return;
+  console.warn(`\n@angular/core ${version} is a prerelease: overriding ngx-floaty's Angular peer range.`);
+
+  const manifestPath = join(appDir, 'package.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  manifest.overrides = {
+    ...manifest.overrides,
+    'ngx-floaty': { '@angular/core': '$@angular/core', '@angular/common': '$@angular/common' },
+  };
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 try {
@@ -74,7 +80,8 @@ try {
     ],
     workDir
   );
-  run('npm', ['install', tarball, ...peerDepsFlags()], appDir);
+  allowPrereleasePeers();
+  run('npm', ['install', tarball], appDir);
 
   rmSync(join(appDir, 'src/app/app.html'), { force: true });
   rmSync(join(appDir, 'src/app/app.css'), { force: true });

@@ -62,7 +62,7 @@ const DEFAULTS: Record<FloatyKind, Required<FloatyTooltipConfig & FloatyPopoverC
     placement: 'top',
     offset: 8,
     arrow: false,
-    delayDuration: 700,
+    delayDuration: 400,
     skipDelayDuration: 300,
     closeDelay: 100,
     closeOnEscape: true,

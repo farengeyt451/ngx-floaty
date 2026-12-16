@@ -10,6 +10,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    provideFloaty({ tooltip: { delayDuration: 400 } }),
+    provideFloaty({ popover: { offset: 6 } }),
   ],
 };

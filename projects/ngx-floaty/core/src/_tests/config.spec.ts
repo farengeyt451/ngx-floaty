@@ -27,7 +27,7 @@ describe('resolveOptions', () => {
       arrow: false,
       disabled: false,
       className: '',
-      delayDuration: 700,
+      delayDuration: 400,
       closeDelay: 100,
       closeOnEscape: true,
     });

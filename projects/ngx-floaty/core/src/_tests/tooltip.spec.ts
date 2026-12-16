@@ -39,7 +39,7 @@ describe('tooltip', () => {
       const ref = create();
 
       pointer(trigger, 'pointerenter');
-      vi.advanceTimersByTime(699);
+      vi.advanceTimersByTime(399);
       expect(ref.isOpen()).toBe(false);
 
       vi.advanceTimersByTime(1);
