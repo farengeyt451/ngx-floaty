@@ -1,58 +1,55 @@
-# NgxFloaty
+# ngx-floaty
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.30.
+[![npm](https://img.shields.io/npm/v/ngx-floaty/next)](https://www.npmjs.com/package/ngx-floaty)
+[![CI](https://github.com/farengeyt451/ngx-floaty/actions/workflows/ci.yml/badge.svg)](https://github.com/farengeyt451/ngx-floaty/actions/workflows/ci.yml)
 
-## Development server
+Accessible tooltips and popovers for Angular, built on [Floating UI](https://floating-ui.com/) and the browser Popover API. Successor of [ngx-tippy-wrapper](https://github.com/farengeyt451/ngx-tippy-wrapper).
 
-To start a local development server, run:
+```html
+<button floatyTooltip="Save changes">Save</button>
 
-```bash
-ng serve
+<button [floatyPopover]="menu">Account</button>
+<ng-template
+  #menu
+  let-close="close"
+>
+  <button (click)="close()">Sign out</button>
+</ng-template>
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+**Usage docs:** [`projects/ngx-floaty/README.md`](projects/ngx-floaty/README.md) (also shown on [npm](https://www.npmjs.com/package/ngx-floaty)).
 
-## Code scaffolding
+## Repository layout
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Path                                       | What                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| `projects/ngx-floaty/core`                 | Engine: `FloatyService`, `FloatyRef`, `provideFloaty`, positioning, layers.    |
+| `projects/ngx-floaty/tooltip`, `…/popover` | The directives, thin wrappers over the engine.                                 |
+| `projects/ngx-floaty/src`                  | Primary entry point `ngx-floaty`, re-exports the three above.                  |
+| `projects/demo`                            | SSR demo app with examples of every feature; also the e2e fixture.             |
+| `e2e/`                                     | Playwright tests against the demo, with axe accessibility checks.              |
+| `scripts/consumer-smoke/`                  | Installs the packed library into a fresh `ng new` app and builds and tests it. |
 
-```bash
-ng generate component component-name
-```
+Unit tests live next to the code in `_tests/` folders. `*.spec.ts` run in jsdom; `*.browser.spec.ts` need real layout and run in headless Chromium.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Development
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Requires Node 24 (`nvm use`).
 
 ```bash
-ng test
+npm ci
+npm start                  # demo at http://localhost:4200
+npm test                   # unit tests (Vitest, jsdom), watch mode
+npm run test:browser       # layout-dependent unit tests (Vitest browser mode, Chromium)
+npm run e2e                # Playwright against the demo (Chromium, Firefox, WebKit)
+npm run lint               # ESLint; Prettier runs on commit through lint-staged
+npm run build:lib          # library into dist/ngx-floaty
+npm run test:consumer -- --angular 22   # consumer smoke test; needs build:lib first
 ```
 
-## Running end-to-end tests
+First e2e run: `npx playwright install chromium firefox webkit`.
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+CI ([`ci.yml`](.github/workflows/ci.yml)) runs lint, format check, unit and browser unit tests, e2e in all three browsers, the library build, and the consumer smoke test against Angular 21, 22 and `next` on Node 24 and 26 (`next` is allowed to fail).
 
 ## Releasing
 
@@ -85,7 +82,3 @@ Dist-tags: versions with a `-` (`0.1.0-alpha.0`) go to `next`; stable versions g
 If a release run fails, nothing was published. Fix the cause on `master`, then delete the GitHub release and its tag (`git push origin :refs/tags/v<version>`) and create the release again, so the tag points at the fixed commit. A version that was published can't be reused: bump to the next one.
 
 One-time setup (done): the package exists on npm; the trusted publisher on npmjs.com points to `farengeyt451/ngx-floaty`, workflow `release.yml`, environment `npm`; publishing access is "Require two-factor authentication and disallow tokens"; the GitHub environment `npm` exists.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
