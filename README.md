@@ -60,9 +60,8 @@ The published version lives in **`projects/ngx-floaty/package.json`**. The root 
 1. Bump the library version and push:
 
    ```bash
-   cd projects/ngx-floaty
-   npm version 0.1.0 --no-git-tag-version   # or 0.1.0-alpha.1, 0.1.0-rc.0, ...
-   cd ../..
+   (cd projects/ngx-floaty && npm version 0.1.0 --no-git-tag-version)   # or 0.1.0-alpha.1, 0.1.0-rc.0, ...
+   git diff --stat   # only projects/ngx-floaty/package.json must change
    git commit -am "chore(release): 0.1.0"
    git push
    ```
